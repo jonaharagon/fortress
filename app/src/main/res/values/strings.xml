@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fortress</string>
+    <string name="app_tagline">Work profile manager</string>
+    <string name="profile_name">Fortress</string>
+    <string name="freighter_explanation">Freighter is a small companion app that copies an app you choose from one profile into the other. Install it in both your personal and work profiles to clone apps across the boundary.</string>
+    <string name="device_admin_label">Fortress work profile</string>
+    <string name="device_admin_description">Manages the local Fortress work profile on this device.</string>
+    <string name="create_profile_button">Create work profile</string>
+    <string name="freighter_install_button">Install Freighter in this profile</string>
+    <string name="freighter_install_done">Freighter installed in this profile.</string>
+    <string name="freighter_install_failed">Couldn\'t install Freighter. Please try again.</string>
+    <string name="install_preparing">Preparing the install…</string>
+    <string name="install_confirm_failed">Couldn\'t open the install prompt. Please try again.</string>
+    <string name="status_can_provision">This device can create a work profile. Tap below to create one.</string>
+    <string name="status_unavailable">Can\'t create a work profile here — your device may not support it, or you\'re already inside a work profile.</string>
+    <string name="status_profile_exists">Your Fortress work profile is active. Install Freighter in both profiles, then use Freighter to clone apps between them.</string>
+    <string name="status_provision_started">Setup accepted — Android is finishing creating your work profile…</string>
+    <string name="personal_uninstall_hint">Fortress is only needed in your personal profile for setup. Once you\'ve created the work profile and installed Freighter here, you can uninstall Fortress from this personal profile — it won\'t affect the work profile or Freighter.</string>
+
+    <!-- Work-profile side -->
+    <string name="status_in_work_profile">You\'re inside your Fortress work profile. Install Freighter here (if you haven\'t) to clone apps between your profiles.</string>
+    <string name="remove_profile_hint">To remove the work profile, open Device admin apps below and turn Fortress off. Switching Fortress off as the work profile\'s device admin deletes the work profile — its apps and data — and lets you uninstall Fortress.</string>
+    <string name="remove_profile_button">Open device admin settings…</string>
+    <string name="remove_profile_manual">Couldn\'t open that settings screen. Open Settings → Security &amp; privacy → Device admin apps and turn Fortress off to remove the work profile.</string>
+
+    <!-- Cross-profile hardening settings (in work-profile only). -->
+    <string name="open_settings_button">Cross-profile hardening…</string>
+    <string name="settings_title">Hardening</string>
+    <string name="settings_subtitle">Cross-profile data-flow controls</string>
+    <string name="settings_intro">These switches tighten what can cross between your work and personal profiles. Each is ON by default, blocking the flow as soon as the work profile is created; turn one OFF to allow that flow (Android\'s normal behavior). Changes apply immediately to this work profile.</string>
+    <string name="settings_not_profile_owner">These controls are only available inside the Fortress work profile. Open Fortress from your work profile to change them.</string>
+
+    <string name="hardening_share_into_title">Block sharing into the work profile</string>
+    <string name="hardening_share_into_desc">Stops apps and the share sheet from sending files, pictures, and data from your personal profile into the work profile.</string>
+    <string name="hardening_share_out_title">Block sharing out of the work profile</string>
+    <string name="hardening_share_out_desc">Keeps your personal apps off the work-profile share sheet, so files, pictures, and data shared from a work app can\'t be sent into your personal profile. Turn this off to let work apps share out to personal apps.</string>
+    <string name="hardening_copy_paste_title">Block clipboard out of the work profile</string>
+    <string name="hardening_copy_paste_desc">Stops text and data copied inside the work profile from being pasted into your personal profile. (Pasting in from personal is covered by the setting above.)</string>
+    <string name="hardening_contact_search_title">Block cross-profile contact search</string>
+    <string name="hardening_contact_search_desc">Stops personal-profile apps from finding or showing your work-profile contacts.</string>
+    <string name="hardening_caller_id_title">Block cross-profile caller ID</string>
+    <string name="hardening_caller_id_desc">Stops the personal dialer from looking up work-profile contacts to name incoming calls.</string>
+    <string name="hardening_nearby_notification_title">Block nearby notification streaming</string>
+    <string name="hardening_nearby_notification_desc">Stops work-profile notifications from being streamed to nearby devices (for example, a connected PC or Chromebook).</string>
+    <string name="hardening_nearby_app_title">Block nearby app streaming</string>
+    <string name="hardening_nearby_app_desc">Stops work-profile apps from being streamed to and run on nearby devices.</string>
+    <string name="hardening_screen_capture_title">Block screen capture</string>
+    <string name="hardening_screen_capture_desc">Stops screenshots and screen recording while a work-profile app is on screen.</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hardening toggles: a Switch (the policy title) over a secondary description line. Inflated once
+     per Hardening.KEYS entry into activity_settings' @id/toggles. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layout_marginTop="20dp"
+    android:background="@drawable/card_bg"
+    android:padding="16dp">
+
+    <!-- Framework android.widget.Switch by design.
+         SwitchCompat is not an option, so the SwitchCompat/Material lint is suppressed inline. -->
+    <Switch
+        android:id="@+id/toggle_switch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="16sp"
+        android:textColor="?android:attr/textColorPrimary"
+        tools:ignore="UseSwitchCompatOrMaterialXml" />
+
+    <TextView
+        android:id="@+id/toggle_description"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="13sp"
+        android:lineSpacingMultiplier="1.2" />
+</LinearLayout>

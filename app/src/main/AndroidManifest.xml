@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Fortress creates a local work profile and provisions it as profile owner. -->
+    <uses-feature android:name="android.software.device_admin" android:required="true" />
+    <uses-feature android:name="android.software.managed_users" android:required="true" />
+
+    <!-- REQUIRED to drive PackageInstaller (with user confirmation) to install the BUNDLED Freighter APK
+         into this profile. This is the app's remaining install capability; Fortress-locked strips it (CI-enforced). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- Narrow package visibility (API 30+): the launcher checks whether Freighter is already installed in
+         this profile (to show/hide "Install Freighter"), and the work-profile PO checks whether the optional
+         Freezer / Foreman add-ons are installed before granting them their delegation scopes (Freezer.kt /
+         Foreman.kt). Deliberately NOT QUERY_ALL_PACKAGES. -->
+    <queries>
+        <package android:name="dev.jonaharagon.freighter" />
+        <package android:name="dev.jonaharagon.freighter.debug" />
+        <package android:name="dev.jonaharagon.freezer" />
+        <package android:name="dev.jonaharagon.freezer.debug" />
+        <package android:name="dev.jonaharagon.foreman" />
+        <package android:name="dev.jonaharagon.foreman.debug" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Fortress">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- The device-admin component that makes Fortress the profile owner of the work
+             profile. Guarded by BIND_DEVICE_ADMIN (system-only). -->
+        <receiver
+            android:name=".admin.FortressDeviceAdminReceiver"
+            android:description="@string/device_admin_description"
+            android:label="@string/device_admin_label"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:exported="true">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <action android:name="android.app.action.DEVICE_ADMIN_DISABLED" />
+                <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Installs the BUNDLED Freighter APK (assets/freighter.apk) into THIS profile via PackageInstaller
+             with USER_ACTION_REQUIRED. NOT exported: started only from MainActivity. -->
+        <activity
+            android:name=".FreighterInstallActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density|locale|layoutDirection|fontScale" />
+
+        <!-- Work-profile-only cross-profile hardening settings.
+             NOT exported: launched only from MainActivity's work-profile state. It only reads/writes its
+             own SharedPreferences and calls profile-owner DPM setters on Fortress's own admin. -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
+
+    </application>
+</manifest>

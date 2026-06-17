@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fortress keeps app state ON THE DEVICE. allowBackup="false" disables the legacy (API <=30) backup
+  path, but on API 31+ cloud backup AND device-to-device transfer are governed independently here,
+  and the platform default PERMITS transfer of all app data. We exclude EVERY domain from BOTH
+  channels so no Fortress data (DPC state, seed metadata) can be backed up to the cloud or copied to
+  another device.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </device-transfer>
+</data-extraction-rules>

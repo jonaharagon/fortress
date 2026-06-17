@@ -1,0 +1,7 @@
+[versions]
+agp = "9.2.0"
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+
+# No [libraries] section on purpose: Fortress depends on zero runtime libraries.

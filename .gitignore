@@ -1,0 +1,10 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+keystore.properties
+*.jks
+*.keystore
+app/src/release/assets/freighter.apk

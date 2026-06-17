@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fortress lint config. Every warning is a build failure.
+  This file disables ONLY cosmetic / non-actionable / deliberately-accepted warnings.
+-->
+<lint>
+
+    <!-- DPC requires real managed-user + device-admin hardware. We have uses-feature required=true as
+         the fail-LOUD choice. If we switched to false it would fix this warning, but yield an
+         installed-but-nonfunctional DPC on ChromeOS lol -->
+    <issue id="UnsupportedChromeOsHardware" severity="ignore" />
+
+    <!-- EXTRA_PROVISIONING_ALLOW_OFFLINE is a deliberate inline on minSdk 31.
+         It's a compile-time String literal and no-op pre-API-33. -->
+    <issue id="InlinedApi" severity="ignore" />
+
+    <!-- app_name and profile_name are both "Fortress" on purpose. -->
+    <issue id="DuplicateStrings" severity="ignore" />
+
+    <!-- LogConditional, logs are handled at the release boundary by ProGuard rules instead. -->
+    <issue id="LogConditional" severity="ignore" />
+
+    <!-- Cosmetic only, which would become build failures under warningsAsErrors. Not security-relevant. -->
+    <issue id="TypographyQuotes" severity="ignore" />
+    <issue id="SelectableText" severity="ignore" />
+
+    <!-- Version-currency advisories are NOT a security gate and would fail the build the day a new
+         AGP/SDK ships. Currency is tracked out-of-band. -->
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="OldTargetApi" severity="ignore" />
+
+    <!-- The Fortress-locked app deliberately uses a near-max versionCode (2_000_000_000) so no setup build can
+         ever present as newer and auto-update over it. The actual setup<1e9 / killswitch>=2e9 version
+         contract is enforced by tools/check_invariants.sh, not lint. -->
+    <issue id="HighAppVersionCode" severity="ignore" />
+
+</lint>

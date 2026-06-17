@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Framework-only app theme (ADR DR-5: no AndroidX/Material). It extends the platform DeviceDefault
+     DayNight theme. These theme items are declarative. The edge-to-edge window setup + inset padding live in
+     MainActivity (setDecorFitsSystemWindows + a WindowInsets listener), not in this theme. -->
+<resources>
+    <style name="Theme.Fortress" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:colorAccent">@color/brand_blue</item>
+        <!-- Edge-to-edge: a transparent status bar so the ink header paints behind it. -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Legacy (API <=30) backup config. allowBackup="false" already disables backup entirely on these
+  versions; this explicit deny-all pairs with android:dataExtractionRules, which covers cloud-backup
+  AND device-transfer on API 31+). Together they make "Fortress data never leaves the device" explicit.
+-->
+<full-backup-content>
+    <exclude domain="root" />
+    <exclude domain="file" />
+    <exclude domain="database" />
+    <exclude domain="sharedpref" />
+    <exclude domain="external" />
+</full-backup-content>

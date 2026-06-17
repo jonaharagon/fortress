@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fortress adaptive-icon foreground (also height matched to Auditor like monochrome lol) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.058646"
+        android:scaleY="0.058646"
+        android:translateX="25.85"
+        android:translateY="82.128">
+        <path
+            android:fillColor="#E6F0F5"
+            android:pathData="m480-576.08 298.77 230.23q-23.54 82.93-80 146.16Q642.31-136.46 563-98.08v-265.3H397v264.3q-79.31-38.38-135.77-101.61-56.46-63.23-80-146.16L480-576.08Zm0-316.76 330 124.3V-516q0 18.85-2 41.85t-4.62 40.84L480-683.69 156.62-433.31q-2.23-17.84-4.43-40.84-2.19-23-2.19-41.85v-252.54l330-124.3Z" />
+        <path
+            android:fillColor="#28323F"
+            android:pathData="M480.02-66.77q-142.79-35.39-236.4-163.33Q150-358.04 150-516v-252.15l330-124.31 330 124.31v251.72q0 158.51-93.59 286.39-93.6 127.88-236.39 163.27Zm.02-508.92-227.73 176.3q18.61 62.16 56.27 114.85 37.65 52.69 88.42 88.08V-363h166v166.54q50.77-35.39 88.42-88.08 37.66-52.69 56.27-114.85l-227.65-176.3ZM480-800.62l-244 91.56V-516q0 4.74.19 10.46.19 5.73.96 10.46L480-683.31l242.85 188.23q.77-4.73.96-10.46.19-5.72.19-10.46v-193.06l-244-91.56Z" />
+    </group>
+</vector>
