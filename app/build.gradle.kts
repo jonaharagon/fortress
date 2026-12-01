@@ -1,17 +1,6 @@
-import java.util.Properties
-
 plugins {
     // AGP 9 has built-in Kotlin support; no kotlin-android plugin is applied.
     alias(libs.plugins.android.application)
-}
-
-// Release signing. Configured ONLY when keystore.properties is present.
-// The setup app and the killswitch MUST be signed with the SAME key (Fortress-locked updates the setup app in place,
-// so a different key makes the update impossible / would break profile-owner continuity).
-// CI asserts setup==killswitch signer-cert equality on the release APKs (tools/check_invariants.sh).
-val keystorePropsFile = rootProject.file("keystore.properties")
-val keystoreProps = Properties().apply {
-    if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
 }
 
 android {
@@ -29,14 +18,19 @@ android {
     }
 
     signingConfigs {
-        // Only create the release config when the keystore.properties is available.
-        if (keystorePropsFile.exists()) {
-            create("release") {
-                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
-                storePassword = keystoreProps.getProperty("storePassword")
-                keyAlias = keystoreProps.getProperty("keyAlias")
-                keyPassword = keystoreProps.getProperty("keyPassword")
+        // Release key from the environment; the release workflow loads it from 1Password and pins its
+        // certificate. Fortress and Fortress-locked MUST be signed with the SAME key: Fortress-locked
+        // updates Fortress in place, so a different key would break profile-owner continuity.
+        // Without ANDROID_KEYSTORE_PATH the release APK is left unsigned.
+        create("release") {
+            val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+            if (!keystorePath.isNullOrBlank()) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
             }
+            enableV3Signing = true
         }
     }
 
@@ -52,9 +46,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Attach the shared release key when present (see note above).
-            if (keystorePropsFile.exists()) {
-                signingConfig = signingConfigs.getByName("release")
+            // Attach the release key when present (see note above).
+            signingConfigs.getByName("release").takeIf { it.storeFile?.exists() == true }?.let {
+                signingConfig = it
             }
         }
     }

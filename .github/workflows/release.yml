@@ -1,0 +1,27 @@
+# Builds, signs and attests the release APK for a tag, then creates a draft
+# GitHub release. The release logic is shared across the Work Profile apps; see
+# https://github.com/jonaharagon/work-profiles/blob/main/docs/releasing.md
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "[0-9]*.[0-9]*.[0-9]*"
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    uses: jonaharagon/work-profiles/.github/workflows/android-release.yml@main
+    with:
+      app-name: Fortress
+      # The published Freighter release bundled into this Fortress release.
+      freighter-version: "0.1.0"
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}

@@ -32,7 +32,7 @@
 
     <!-- The Fortress-locked app deliberately uses a near-max versionCode (2_000_000_000) so no setup build can
          ever present as newer and auto-update over it. The actual setup<1e9 / killswitch>=2e9 version
-         contract is enforced by tools/check_invariants.sh, not lint. -->
+         contract is outside what lint can check. -->
     <issue id="HighAppVersionCode" severity="ignore" />
 
 </lint>

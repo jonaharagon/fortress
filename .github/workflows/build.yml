@@ -1,0 +1,16 @@
+# The build itself is shared across the Work Profile apps; see
+# https://github.com/jonaharagon/work-profiles/blob/main/docs/releasing.md
+
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: jonaharagon/work-profiles/.github/workflows/android-build.yml@main
