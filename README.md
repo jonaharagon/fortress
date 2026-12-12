@@ -1,8 +1,14 @@
+> [!IMPORTANT]
+> **Please read about this app and report issues at [jonaharagon/work-profiles](https://github.com/jonaharagon/work-profiles)**
+
 # Fortress
 
 **Fortress** is a Free and Open Source (FOSS) app which leverages AOSP's "Work Profile" feature to provide a second space within your primary Android profile/user to install apps and keep them isolated from your personal apps.
 
 Fortress is the **profile owner** (PO), the app that creates and administers the Android work profile on your device. It uses Android's standard DPC-first provisioning flow (`ACTION_PROVISION_MANAGED_PROFILE`) and holds the `FortressDeviceAdminReceiver` component that the Android system calls for all profile-lifecycle events.
+
+<a href="https://github.com/triplebit/AppStore/releases/latest" target="_blank">
+<img height="96" alt="Get it on Triplebit Apps" src="https://github.com/user-attachments/assets/02a29add-3ac2-40a9-97c8-e089729f2a68" /></a>
 
 ## What it does
 
