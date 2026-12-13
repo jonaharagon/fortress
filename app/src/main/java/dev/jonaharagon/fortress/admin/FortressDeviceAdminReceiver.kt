@@ -7,7 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.UserManager
 import android.util.Log
-import dev.jonaharagon.fortress.Freighter
+import dev.jonaharagon.fortress.CompanionApp
 import dev.jonaharagon.fortress.Hardening
 import dev.jonaharagon.fortress.R
 
@@ -19,6 +19,20 @@ import dev.jonaharagon.fortress.R
  * would break profile-owner continuity.
  */
 class FortressDeviceAdminReceiver : DeviceAdminReceiver() {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            // Migrate old grants on upgrade, even if the user never opens Fortress again.
+            Intent.ACTION_MY_PACKAGE_REPLACED -> CompanionApp.reconcile(context)
+            // Android drops delegations on uninstall but the cross-profile list is name based.
+            Intent.ACTION_PACKAGE_FULLY_REMOVED -> {
+                if (intent.data?.schemeSpecificPart == CompanionApp.FREIGHTER.packageName(context)) {
+                    CompanionApp.reconcile(context)
+                }
+            }
+            else -> super.onReceive(context, intent)
+        }
+    }
 
     override fun onProfileProvisioningComplete(context: Context, intent: Intent) {
         // Runs INSIDE the newly created work profile, where we are profile owner.
@@ -43,34 +57,14 @@ class FortressDeviceAdminReceiver : DeviceAdminReceiver() {
         }.onFailure { Log.e(TAG, "failed to clear DISALLOW_INSTALL_UNKNOWN_SOURCES", it) }.isSuccess &&
             um?.hasUserRestriction(UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES) == false
 
-        // Freighter Allowlist. Only a profile owner (Fortress) can permit a NON-PO package to request the
-        // "Connected work & personal apps" consent, which Freighter needs to transmit apps.
-        // allowlisting a name only permits it to request consent, so a same-name squatter still cannot
-        // bind Freighter's signature-gated service. We allowlist the variant matching this build (debug
-        // Fortress -> debug Freighter).
-        val allowlisted = runCatching {
-            dpm.setCrossProfilePackages(admin, setOf(Freighter.packageName(context)))
-            Log.i(TAG, "Freighter allowlisted for cross-profile communication: ${Freighter.packageName(context)}")
-        }.onFailure { Log.e(TAG, "failed to allowlist Freighter for cross-profile", it) }.isSuccess
-
-        // Fail-closed: only ENABLE the profile once BOTH provisioning prerequisites are wired: the
-        // Freighter cross-profile allowlist AND sideloading (unknown-sources cleared). A profile enabled
-        // missing either is live but broken (can't host cloning, or can't install anything). Leave it
-        // disabled so the user sees provisioning didn't finish and can remove and retry rather than ending
-        // up with a half-working work profile. (The user may still choose never to install Freighter:
-        // allowlisting only permits the connection, it does not require it.)
-        if (allowlisted && unknownSourcesCleared) {
-            // SECURE BY DEFAULT: reconcile the cross-profile hardening to the user's desired-state (which,
-            // for a freshly provisioned profile with no prefs written yet, is every toggle ON.
+        // No optional companion is required to enable the profile. Keep the cross-profile
+        // allowlist empty until the work copy can verify the installed Freighter certificate.
+        if (unknownSourcesCleared) {
             Hardening.applyAll(context)
             dpm.setProfileEnabled(admin)
-            Log.i(TAG, "Work profile provisioned (Freighter allowlisted, sideloading enabled); profile enabled.")
+            Log.i(TAG, "Work profile provisioned and enabled.")
         } else {
-            Log.e(
-                TAG,
-                "provisioning incomplete (allowlisted=$allowlisted, unknownSourcesCleared=" +
-                    "$unknownSourcesCleared); NOT enabling profile (fail-closed)",
-            )
+            Log.e(TAG, "Cannot enable the profile while sideloading is blocked")
         }
     }
 

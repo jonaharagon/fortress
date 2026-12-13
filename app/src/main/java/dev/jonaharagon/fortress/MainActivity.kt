@@ -106,7 +106,7 @@ class MainActivity : Activity() {
 
     /** True if Freighter (the variant matching this build) is already installed in THIS profile. */
     private fun isFreighterInstalled(): Boolean = runCatching {
-        packageManager.getPackageInfo(Freighter.packageName(this), 0)
+        packageManager.getPackageInfo(CompanionApp.FREIGHTER.packageName(this), 0)
         true
     }.getOrDefault(false)
 
@@ -150,17 +150,7 @@ class MainActivity : Activity() {
         freighterButton.visibility = if (freighterInstalled) View.GONE else View.VISIBLE
         // The explanation only makes sense alongside the install action; hide it once Freighter is in.
         freighterExplanation.visibility = freighterButton.visibility
-        // In the WORK profile, once Freighter is installed, grant it the ENABLE_SYSTEM_APP delegation so its
-        // "Enable system apps" picker works. Self-guards (PO + installed) and is idempotent; no-op in the
-        // personal profile. Must be post-install, so it lives here rather than at provisioning.
-        Freighter.ensureSystemAppDelegation(this)
-        // Likewise, in the WORK profile grant the OPTIONAL Freezer add-on the PACKAGE_ACCESS delegation
-        // (suspend/hide apps in the profile) once it has been installed.
-        Freezer.ensurePackageAccessDelegation(this)
-        // Grant the OPTIONAL Foreman add-on the APP_RESTRICTIONS delegation (push managed
-        // configuration onto work-profile apps that declare a restrictions schema) once it has been
-        // Ferried in. Self-guards (PO + installed) and is idempotent; no-op in the personal profile.
-        Foreman.ensureAppRestrictionsDelegation(this)
+        CompanionApp.reconcile(this)
         // Re-assert the user-configured cross-profile hardening. 
         // Self-guards (PO only) and is idempotent; no-op in the personal profile.
         Hardening.applyAll(this)

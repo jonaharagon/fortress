@@ -15,19 +15,13 @@ import android.widget.Toast
 import java.security.SecureRandom
 
 /**
- * Installs the BUNDLED Freighter APK ([Freighter.ASSET]) into the CURRENT profile.
+ * Installs the BUNDLED Freighter APK ([ASSET]) into the CURRENT profile.
  *
  * Flow:
  *  - stream the asset into a MODE_FULL_INSTALL session with setAppPackageName(Freighter's package) — the
- *    platform rejects a base APK whose package differs, and a DIFFERENT-signer package already holding
- *    Freighter's name makes the install fail at commit (signature continuity), which is the anti-squat
- *    bound for the cross-profile allowlist;
- *  - setRequireUserAction(USER_ACTION_REQUIRED), the system install prompt always shows; never silent
- *  - per-install RANDOM status action + EXTRA_SESSION_ID check, same API 31-32 implicit-export
- *    spoofing mitigation as before.
- *
- * No post-install signer pin is needed: the asset is Fortress's own, its integrity covered by
- * Fortress's APK signature, and the platform fully verifies the APK signature at commit.
+ *    Android checks the package name and signature continuity at commit.
+ *  - require user action and a per-install status callback.
+ *  - [CompanionApp] independently verifies the installed signer before granting any privileges.
  *
  * Shows a small "preparing the install" progress screen (NOT translucent, and present in recents) so
  * it stays a real foreground/returnable task while the asset streams: if the user backgrounds it
@@ -41,7 +35,7 @@ class FreighterInstallActivity : Activity() {
     private val statusAction by lazy {
         val b = ByteArray(STATUS_NONCE_BYTES)
         SecureRandom().nextBytes(b)
-        "$packageName.FREIGHTER_INSTALL_STATUS." + Freighter.toHex(b)
+        "$packageName.FREIGHTER_INSTALL_STATUS." + b.toHexString()
     }
     private var receiver: BroadcastReceiver? = null
 
@@ -92,7 +86,7 @@ class FreighterInstallActivity : Activity() {
                 val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
                 // Ties the session to Freighter's package. The platform rejects a base APK whose package
                 // differs, and the prompt names the real package.
-                params.setAppPackageName(Freighter.packageName(this))
+                params.setAppPackageName(CompanionApp.FREIGHTER.packageName(this))
                 // NEVER USER_ACTION_NOT_REQUIRED: The user confirms every install.
                 // Unconditional: setRequireUserAction exists from API 31, the minSdk floor.
                 params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
@@ -101,7 +95,7 @@ class FreighterInstallActivity : Activity() {
                 installer.openSession(sessionId).use { session ->
                     // The bundled APK is a single base APK (no splits). Length is unknown for a
                     // compressed asset, so write with lengthBytes=-1 (the platform sizes it).
-                    assets.open(Freighter.ASSET).use { input ->
+                    assets.open(ASSET).use { input ->
                         session.openWrite("freighter", 0, -1).use { out ->
                             input.copyTo(out, BUFFER)
                             session.fsync(out)
@@ -212,6 +206,7 @@ class FreighterInstallActivity : Activity() {
     }
 
     private companion object {
+        const val ASSET = "freighter.apk"
         const val TAG = "Fortress"
         const val BUFFER = 64 * 1024
         const val STATUS_NONCE_BYTES = 16

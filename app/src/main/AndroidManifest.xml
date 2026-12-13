@@ -9,10 +9,7 @@
          into this profile. This is the app's remaining install capability; Fortress-locked strips it (CI-enforced). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-    <!-- Narrow package visibility (API 30+): the launcher checks whether Freighter is already installed in
-         this profile (to show/hide "Install Freighter"), and the work-profile PO checks whether the optional
-         Freezer / Foreman add-ons are installed before granting them their delegation scopes (Freezer.kt /
-         Foreman.kt). Deliberately NOT QUERY_ALL_PACKAGES. -->
+    <!-- Visibility only. CompanionApp verifies the installed signer before granting any access. -->
     <queries>
         <package android:name="dev.jonaharagon.freighter" />
         <package android:name="dev.jonaharagon.freighter.debug" />
@@ -56,6 +53,14 @@
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
                 <action android:name="android.app.action.DEVICE_ADMIN_DISABLED" />
                 <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_FULLY_REMOVED" />
+                <data android:scheme="package" android:ssp="dev.jonaharagon.freighter" />
+                <data android:scheme="package" android:ssp="dev.jonaharagon.freighter.debug" />
             </intent-filter>
         </receiver>
 
